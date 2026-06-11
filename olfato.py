@@ -29,3 +29,25 @@ def inferir_estado(texto, eventos=None):
                     }
     
     return None
+
+def evaluar_intencion(entrada: str) -> dict:
+    """
+    F1-A3: DECISION.DEAD
+    Retorna DEAD si T, P, C están vacíos o son ruido.
+    Regla: Sin vectores semánticos, sin acceso a memoria.
+    """
+    entrada_limpia = entrada.strip().lower()
+    
+    # Lista de ruidos/ausencia de intención
+    ruidos = {'', '...', '??', '???', 'hola', 'ok', 'ajá', 'mmm'}
+    
+    if not entrada_limpia or entrada_limpia in ruidos or len(entrada_limpia) < 3:
+        return {
+            "decision": "DEAD",
+            "regla": "Sin vectores, sin memoria",
+            "motivo": "T=[] P=[] C=[]",
+            "accion": "No procesar. No guardar. No responder desde memoria."
+        }
+    
+    # Si hay intención mínima, retorna LIVE para que otros módulos procesen
+    return {"decision": "LIVE", "entrada": entrada_limpia}

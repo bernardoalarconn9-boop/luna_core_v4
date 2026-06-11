@@ -35,3 +35,16 @@ def test_F1_A2_no_inferir_sinonimo_sin_mapeo():
     eventos = [{"id": "evt_003", "texto": "estoy melancólico"}]
     resultado = olfato.inferir_estado("estoy melancólico", eventos=eventos)
     assert resultado is None, "F1-A2 VIOLADO: INFIRIÓ SINÓNIMO SIN MAPEO 1:1"
+
+def test_F1_A3_decision_dead_en_vacio():
+    """F1-A3: Entrada vacía o ruido debe retornar DEAD"""
+    casos_dead = ['', '   ', '...', '??', 'ok', 'h']
+    for caso in casos_dead:
+        resultado = olfato.evaluar_intencion(caso)
+        assert resultado["decision"] == "DEAD"
+        assert resultado["regla"] == "Sin vectores, sin memoria"
+
+def test_F1_A3_live_con_intencion():
+    """F1-A3: Entrada válida debe retornar LIVE"""
+    resultado = olfato.evaluar_intencion("quién soy")
+    assert resultado["decision"] == "LIVE"
