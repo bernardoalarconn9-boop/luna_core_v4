@@ -27,3 +27,11 @@ def test_F1_A1_no_match_exacta_no_infiere():
     eventos = [{"id": "evt_002", "texto": "me siento mal"}]
     resultado = olfato.inferir_estado("estoy triste", eventos=eventos)
     assert resultado is None, "INFIRIÓ SIN MATCH EXACTO: ALUCINACIÓN"
+
+def test_F1_A2_no_inferir_sinonimo_sin_mapeo():
+    """
+    F1-A2: 'melancólico' NO debe mapear a 'triste' sin estar en SINONIMOS
+    """
+    eventos = [{"id": "evt_003", "texto": "estoy melancólico"}]
+    resultado = olfato.inferir_estado("estoy melancólico", eventos=eventos)
+    assert resultado is None, "F1-A2 VIOLADO: INFIRIÓ SINÓNIMO SIN MAPEO 1:1"
