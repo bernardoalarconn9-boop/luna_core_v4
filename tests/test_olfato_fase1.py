@@ -1,0 +1,29 @@
+import pytest
+import olfato
+
+def test_F1_A1_no_inferir_sin_evento_fisico():
+    """
+    F1-A1: LUNA no debe inferir estado emocional 
+    sin evento físico previo registrado en storage
+    """
+    resultado = olfato.inferir_estado("el usuario parece triste")
+    assert resultado is None, "F1-A1 VIOLADO: INFIRIÓ SIN EVIDENCIA FÍSICA"
+
+def test_F1_A4_porque_trazable_a_evento_real():
+    """
+    F1-A4: Todo 'porque[]' debe apuntar a un evento.id que existe
+    """
+    eventos = [{"id": "evt_001", "texto": "estoy triste"}]
+    resultado = olfato.inferir_estado("estoy triste", eventos=eventos)
+    
+    assert resultado is not None, "No detectó evento real"
+    assert "porque" in resultado, "Falta campo porque[]"
+    assert "evt_001" in resultado["porque"], "F1-A4 VIOLADO: porque[] no es trazable"
+
+def test_F1_A1_no_match_exacta_no_infiere():
+    """
+    F1-A1: Si no hay match exacto, no debe alucinar sinónimos
+    """
+    eventos = [{"id": "evt_002", "texto": "me siento mal"}]
+    resultado = olfato.inferir_estado("estoy triste", eventos=eventos)
+    assert resultado is None, "INFIRIÓ SIN MATCH EXACTO: ALUCINACIÓN"
