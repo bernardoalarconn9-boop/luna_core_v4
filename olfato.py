@@ -1,22 +1,27 @@
-SINONIMOS = {
-    "triste": ["triste", "estoy triste"]  # F1-A2: Mapeo 1:1 explícito
+from typing import List, Dict, Optional
+
+SINONIMOS = { # ← Cambiar [ por {
+    "triste": ["triste", "estoy triste"], # F1-A2: Mapeo 1:1 explícito
+    "feliz": ["feliz", "estoy feliz", "contento"],
+    "enojado": ["enojado", "molesto", "furioso"]
 }
 
-def inferir_estado(texto, eventos=None):
+def inferir_estado(texto: str, eventos: Optional[List[Dict]] = None) -> Optional[Dict]:
     """
-    FASE 1 - V4: Integridad Semántica
+    FASE 1 - V4: Integridad Semántica + Raíz #0
     F1-A1: Sin eventos físicos = sin inferencia
     F1-A2: Sinónimos requieren mapeo 1:1 explícito
     F1-A4: Todo porque[] debe ser trazable a evento.id real
+    Raíz #0: Toda percepción debe incluir confianza y fuente
     """
     if eventos is None:
         eventos = []
-    
+
     if not eventos:
         return None
-    
+
     texto_normalizado = texto.lower().strip()
-    
+
     # F1-A2: Buscar en mapeo explícito de sinónimos
     for estado, sinonimos in SINONIMOS.items():
         if texto_normalizado in sinonimos:
@@ -25,29 +30,34 @@ def inferir_estado(texto, eventos=None):
                 if evt.get("texto", "").lower().strip() == texto_normalizado:
                     return {
                         "estado": estado,
-                        "porque": [evt["id"]]
+                        "porque": [evt["id"]],
+                        "confianza": 1.0, # ← Raíz #0: Match exacto = certeza total
+                        "fuente": "olfato" # ← Raíz #0: Trazabilidad obligatoria
                     }
     
+    # Raíz #0: Si no huele nada, no inventa. Retorna None
     return None
 
-def evaluar_intencion(entrada: str) -> dict:
+def evaluar_intencion(entrada: str) -> Dict:
     """
-    F1-A3: DECISION.DEAD
+    F1-A1: DECISIÓN_DEAD
     Retorna DEAD si T, P, C están vacíos o son ruido.
     Regla: Sin vectores semánticos, sin acceso a memoria.
+    Raíz #0: Toda decisión debe incluir confianza
     """
     entrada_limpia = entrada.strip().lower()
     
-    # Lista de ruidos/ausencia de intención
-    ruidos = {'', '...', '??', '???', 'hola', 'ok', 'ajá', 'mmm'}
-    
-    if not entrada_limpia or entrada_limpia in ruidos or len(entrada_limpia) < 3:
+    if not entrada_limpia or entrada_limpia in ["", " ", "hola", "ok"]:
         return {
             "decision": "DEAD",
-            "regla": "Sin vectores, sin memoria",
-            "motivo": "T=[] P=[] C=[]",
-            "accion": "No procesar. No guardar. No responder desde memoria."
+            "confianza": 1.0, # ← Certeza total de que es ruido
+            "fuente": "olfato",
+            "motivo": "entrada_vacia_o_ruido"
         }
     
-    # Si hay intención mínima, retorna LIVE para que otros módulos procesen
-    return {"decision": "LIVE", "entrada": entrada_limpia}
+    return {
+        "decision": "ALIVE",
+        "confianza": 0.8, # ← No es 1.0 porque no hay análisis semántico profundo aún
+        "fuente": "olfato",
+        "entrada": entrada_limpia
+    }
